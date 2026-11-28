@@ -36,7 +36,7 @@ public class SendPrecaNoticeUseCase {
         installation.markPrecaNoticeFiled(radicado);
         CustodyEvent event = CustodyEvent.initNew(CustodyEventType.AVISO_RADICADO, installation.serial(),
                 installation.serial().value(), installation.container(), clock.instant(), installation.port(),
-                "PRECA notice filed, radicado " + radicado);
+                "Aviso a PRECA radicado con el número " + radicado);
         installationRepository.registerPrecaNotice(installation, event);
     }
 }

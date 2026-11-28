@@ -82,6 +82,7 @@ class WithdrawSealUseCaseTest {
         ArgumentCaptor<Seal> sealCaptor = ArgumentCaptor.forClass(Seal.class);
         verify(installationRepository).registerClosure(sealCaptor.capture(), any(), any());
         assertEquals(CustodyEventType.RETIRO, event.type());
+        assertEquals("Precinto retirado en estado INTACTO, operario OP-9", event.detail());
         assertEquals(SealStatus.RETIRADO, sealCaptor.getValue().status());
         assertFalse(installation.isActive());
         assertEquals(AT, installation.closedAt().orElseThrow());
@@ -116,7 +117,8 @@ class WithdrawSealUseCaseTest {
         verify(installationRepository).registerClosure(sealCaptor.capture(), any(), any());
         assertEquals(CustodyEventType.NOVEDAD, event.type());
         assertEquals(SealStatus.CON_NOVEDAD, sealCaptor.getValue().status());
-        assertTrue(event.detail().contains("DANADO"));
+        assertEquals("Novedad: serial leído PM-0045103, estado físico DANADO, precinto instalado PM-0045103, "
+                + "operario OP-9", event.detail());
         assertFalse(installation.isActive());
     }
 
@@ -134,7 +136,8 @@ class WithdrawSealUseCaseTest {
         assertEquals("PM-0045199", event.reportedSerial());
         assertEquals("PM-0045103", event.installedSeal().orElseThrow().value());
         assertEquals(SealStatus.CON_NOVEDAD, sealCaptor.getValue().status());
-        assertTrue(event.detail().contains("INTACTO"));
+        assertEquals("Novedad: serial leído PM-0045199, estado físico INTACTO, precinto instalado PM-0045103, "
+                + "operario OP-9", event.detail());
     }
 
     @Test
@@ -160,6 +163,8 @@ class WithdrawSealUseCaseTest {
         assertEquals(CustodyEventType.NOVEDAD, event.type());
         assertEquals("PM-0045105", event.reportedSerial());
         assertTrue(event.installedSeal().isEmpty());
+        assertEquals("Novedad: serial leído PM-0045105, estado físico INTACTO, precinto instalado ninguno, "
+                + "operario OP-9", event.detail());
     }
 
     @Test

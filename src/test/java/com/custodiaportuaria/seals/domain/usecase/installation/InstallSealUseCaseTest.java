@@ -68,6 +68,7 @@ class InstallSealUseCaseTest {
         assertEquals(PrecaNoticeStatus.PENDIENTE, result.precaNotice());
         assertEquals(SealStatus.INSTALADO, sealCaptor.getValue().status());
         assertEquals(CustodyEventType.INSTALACION, eventCaptor.getValue().type());
+        assertEquals("Precinto instalado con la declaración DEX-2026-118204", eventCaptor.getValue().detail());
         assertEquals("PM-0045101", eventCaptor.getValue().reportedSerial());
         assertEquals("PM-0045101", eventCaptor.getValue().installedSeal().orElseThrow().value());
         assertEquals("TGHU4471201", eventCaptor.getValue().container().value());

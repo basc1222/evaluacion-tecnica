@@ -90,6 +90,6 @@ public class SeedDataLoader implements CommandLineRunner {
                 PrecaNoticeStatus.RADICADO, "SEED-" + c[0], closed ? installedAt : null);
         installationJpa.save(InstallationEntity.from(installation));
         eventJpa.save(CustodyEventEntity.from(CustodyEvent.initNew(CustodyEventType.INSTALACION, serial, c[0],
-                container, installedAt, c[5], "Seed installation with declaration " + c[4])));
+                container, installedAt, c[5], "Instalación de semilla con la declaración " + c[4])));
     }
 }

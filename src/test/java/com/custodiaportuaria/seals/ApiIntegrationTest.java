@@ -203,7 +203,8 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.eventos.length()").value(1))
                 .andExpect(jsonPath("$.eventos[0].serial").value("PM-0045103"))
                 .andExpect(jsonPath("$.eventos[0].tipo").value("INSTALACION"))
-                .andExpect(jsonPath("$.eventos[0].fecha_hora").value("2026-11-17T11:12:40Z"));
+                .andExpect(jsonPath("$.eventos[0].fecha_hora").value("2026-11-17T11:12:40Z"))
+                .andExpect(jsonPath("$.eventos[0].detalle").value("Instalación de semilla con la declaración DEX-2026-118204"));
 
         mvc.perform(get("/contenedores/TGHU4471201/trazabilidad").param("size", "1").param("page", "1"))
                 .andExpect(header().string("X-Has-More", "false"))

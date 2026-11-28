@@ -59,6 +59,7 @@ class SendPrecaNoticeUseCaseTest {
         assertEquals("R-26-0558120", installation.radicado().orElseThrow());
         assertEquals(CustodyEventType.AVISO_RADICADO, captor.getValue().type());
         assertEquals(NOW, captor.getValue().occurredAt());
+        assertEquals("Aviso a PRECA radicado con el número R-26-0558120", captor.getValue().detail());
     }
 
     @Test

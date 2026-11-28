@@ -42,7 +42,7 @@ public class InstallSealUseCase {
 
             CustodyEvent event = CustodyEvent.initNew(CustodyEventType.INSTALACION, installation.serial(), serial,
                     installation.container(), installation.installedAt(), installation.port(),
-                    "Seal installed with declaration " + installation.declaration().value());
+                    "Precinto instalado con la declaración " + installation.declaration().value());
             installationRepository.registerInstallation(seal, installation, event);
             return installation;
         } catch (ConcurrentUpdateGatewayException e) {

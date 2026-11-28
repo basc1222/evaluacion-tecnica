@@ -91,7 +91,7 @@ public class WithdrawSealUseCase {
         if (cleanWithdrawal) {
             seal.withdraw();
             event = CustodyEvent.initNew(CustodyEventType.RETIRO, installation.serial(), reportedSerial,
-                    container, occurredAt, port, "Seal withdrawn INTACTO, operator " + operatorId);
+                    container, occurredAt, port, "Precinto retirado en estado INTACTO, operario " + operatorId);
         } else {
             seal.markWithIssue();
             event = CustodyEvent.initNew(CustodyEventType.NOVEDAD, installation.serial(), reportedSerial,
@@ -105,8 +105,8 @@ public class WithdrawSealUseCase {
 
     private static String noveltyDetail(PhysicalState state, String reportedSerial, String installedSerial,
                                         String operatorId) {
-        return "Novelty: reported serial " + reportedSerial + ", physical state " + state
-                + ", installed seal " + (installedSerial == null ? "none" : installedSerial)
-                + ", operator " + operatorId;
+        return "Novedad: serial leído " + reportedSerial + ", estado físico " + state
+                + ", precinto instalado " + (installedSerial == null ? "ninguno" : installedSerial)
+                + ", operario " + operatorId;
     }
 }
