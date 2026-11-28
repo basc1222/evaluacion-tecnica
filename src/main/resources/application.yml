@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: custodia-precintos
+  datasource:
+    url: jdbc:h2:mem:seals;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+    show-sql: false
+
+preca:
+  base-url: ${PRECA_BASE_URL:http://localhost:9090}
+  token-url: ${PRECA_TOKEN_URL:http://localhost:9090/oauth/token}
+  client-id: ${PRECA_CLIENT_ID:custodia-portuaria}
+  client-secret: ${PRECA_CLIENT_SECRET:change-me}
+  nit-operador: ${PRECA_NIT_OPERADOR:900000000-0}
+  connect-timeout-ms: 2000
+  read-timeout-ms: 3000
+  worker:
+    enabled: true
+    interval-ms: 5000
+    batch-size: 50
+    max-attempts: 5
+    initial-backoff-ms: 2000
+    max-backoff-ms: 60000
+    circuit-failure-threshold: 5
+    circuit-open-ms: 30000
