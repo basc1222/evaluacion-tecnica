@@ -3,6 +3,7 @@ package com.custodiaportuaria.seals.domain.model.seal;
 import com.custodiaportuaria.seals.domain.model.seal.vob.Serial;
 import com.custodiaportuaria.seals.domain.usecase.seal.exceptions.InvalidSerialException;
 import com.custodiaportuaria.seals.domain.usecase.seal.exceptions.SealNotInstallableException;
+import com.custodiaportuaria.seals.domain.usecase.seal.exceptions.SealNotWithdrawableException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -43,6 +44,35 @@ class SealTest {
 
         assertEquals(status, seal.status());
         assertEquals("Seal PM-0045103 cannot be installed: it does not exist or is not DISPONIBLE", ex.getMessage());
+    }
+
+    @Test
+    void withdrawInstalledSealBecomesRetirado() {
+        Seal seal = Seal.initLoaded(Serial.of("PM-0045103"), SealType.MECANICO, SealStatus.INSTALADO);
+
+        seal.withdraw();
+
+        assertEquals(SealStatus.RETIRADO, seal.status());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = SealStatus.class, names = {"DISPONIBLE", "RETIRADO", "CON_NOVEDAD", "ANULADO"})
+    void withdrawNonInstalledSealThrows(SealStatus status) {
+        Seal seal = Seal.initLoaded(Serial.of("PM-0045105"), SealType.MECANICO, status);
+
+        SealNotWithdrawableException ex = assertThrows(SealNotWithdrawableException.class, seal::withdraw);
+
+        assertEquals(status, seal.status());
+        assertEquals("Seal PM-0045105 cannot be withdrawn: it is not INSTALADO", ex.getMessage());
+    }
+
+    @Test
+    void markWithIssueBecomesConNovedad() {
+        Seal seal = Seal.initLoaded(Serial.of("PM-0045103"), SealType.MECANICO, SealStatus.INSTALADO);
+
+        seal.markWithIssue();
+
+        assertEquals(SealStatus.CON_NOVEDAD, seal.status());
     }
 
     @ParameterizedTest

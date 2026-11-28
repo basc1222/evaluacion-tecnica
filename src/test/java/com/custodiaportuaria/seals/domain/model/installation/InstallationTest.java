@@ -5,11 +5,14 @@ import com.custodiaportuaria.seals.domain.model.installation.vob.Declaration;
 import com.custodiaportuaria.seals.domain.model.installation.vob.Driver;
 import com.custodiaportuaria.seals.domain.model.seal.vob.Serial;
 import com.custodiaportuaria.seals.domain.usecase.exceptions.RequiredFieldException;
+import com.custodiaportuaria.seals.domain.usecase.installation.exceptions.InstallationAlreadyClosedException;
+import com.custodiaportuaria.seals.domain.usecase.installation.exceptions.PrecaNoticeAlreadyFiledException;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -28,13 +31,18 @@ class InstallationTest {
         return Installation.initNew(serial, container, declaration, port, at, operatorId, plate, driver);
     }
 
+    private static Installation valid() {
+        return create(SERIAL, CONTAINER, DECLARATION, "BUN", AT, "OP-1", "SXK482", DRIVER);
+    }
+
     @Test
-    void initNewStartsPendingWithoutRadicadoAndGeneratesId() {
-        Installation first = create(SERIAL, CONTAINER, DECLARATION, "BUN", AT, "OP-1", "SXK482", DRIVER);
-        Installation second = create(SERIAL, CONTAINER, DECLARATION, "BUN", AT, "OP-1", "SXK482", DRIVER);
+    void initNewStartsPendingActiveWithoutRadicadoAndGeneratesId() {
+        Installation first = valid();
+        Installation second = valid();
 
         assertEquals(PrecaNoticeStatus.PENDIENTE, first.precaNotice());
         assertTrue(first.radicado().isEmpty());
+        assertTrue(first.isActive());
         assertEquals(SERIAL, first.serial());
         assertEquals(CONTAINER, first.container());
         assertEquals(DECLARATION, first.declaration());
@@ -44,13 +52,16 @@ class InstallationTest {
     }
 
     @Test
-    void initLoadedKeepsStoredStatusAndRadicado() {
+    void initLoadedKeepsStoredStatusRadicadoAndClosure() {
+        Instant closed = Instant.parse("2026-11-18T10:00:00Z");
         Installation loaded = Installation.initLoaded("id-1", SERIAL, CONTAINER, DECLARATION, "BUN", AT, "OP-1",
-                "SXK482", DRIVER, PrecaNoticeStatus.RADICADO, "R-26-0558120");
+                "SXK482", DRIVER, PrecaNoticeStatus.RADICADO, "R-26-0558120", closed);
 
         assertEquals("id-1", loaded.installationId());
         assertEquals(PrecaNoticeStatus.RADICADO, loaded.precaNotice());
         assertEquals("R-26-0558120", loaded.radicado().orElseThrow());
+        assertEquals(closed, loaded.closedAt().orElseThrow());
+        assertFalse(loaded.isActive());
     }
 
     @Test
@@ -63,6 +74,54 @@ class InstallationTest {
         assertRequired("operario_id", () -> create(SERIAL, CONTAINER, DECLARATION, "BUN", AT, null, "SXK482", DRIVER));
         assertRequired("placa", () -> create(SERIAL, CONTAINER, DECLARATION, "BUN", AT, "OP-1", "", DRIVER));
         assertRequired("conductor", () -> create(SERIAL, CONTAINER, DECLARATION, "BUN", AT, "OP-1", "SXK482", null));
+    }
+
+    @Test
+    void closeMarksInstallationInactive() {
+        Installation installation = valid();
+        Instant at = Instant.parse("2026-11-18T10:00:00Z");
+
+        installation.close(at);
+
+        assertFalse(installation.isActive());
+        assertEquals(at, installation.closedAt().orElseThrow());
+    }
+
+    @Test
+    void closeTwiceThrows() {
+        Installation installation = valid();
+        installation.close(AT);
+
+        assertThrows(InstallationAlreadyClosedException.class, () -> installation.close(AT));
+    }
+
+    @Test
+    void closeRequiresDate() {
+        assertRequired("fecha_hora", () -> valid().close(null));
+    }
+
+    @Test
+    void markPrecaNoticeFiledSetsStatusAndRadicado() {
+        Installation installation = valid();
+
+        installation.markPrecaNoticeFiled("R-26-0558120");
+
+        assertEquals(PrecaNoticeStatus.RADICADO, installation.precaNotice());
+        assertEquals("R-26-0558120", installation.radicado().orElseThrow());
+    }
+
+    @Test
+    void markPrecaNoticeFiledTwiceThrows() {
+        Installation installation = valid();
+        installation.markPrecaNoticeFiled("R-1");
+
+        assertThrows(PrecaNoticeAlreadyFiledException.class, () -> installation.markPrecaNoticeFiled("R-2"));
+        assertEquals("R-1", installation.radicado().orElseThrow());
+    }
+
+    @Test
+    void markPrecaNoticeFiledRequiresRadicado() {
+        assertRequired("radicado", () -> valid().markPrecaNoticeFiled(" "));
     }
 
     private static void assertRequired(String field, Runnable action) {

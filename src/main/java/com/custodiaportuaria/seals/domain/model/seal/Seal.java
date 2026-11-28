@@ -2,6 +2,7 @@ package com.custodiaportuaria.seals.domain.model.seal;
 
 import com.custodiaportuaria.seals.domain.model.seal.vob.Serial;
 import com.custodiaportuaria.seals.domain.usecase.seal.exceptions.SealNotInstallableException;
+import com.custodiaportuaria.seals.domain.usecase.seal.exceptions.SealNotWithdrawableException;
 
 public class Seal {
 
@@ -31,6 +32,19 @@ public class Seal {
             throw new SealNotInstallableException(serial.value());
         }
         this.status = SealStatus.INSTALADO;
+    }
+
+    /** Normal withdrawal: only an INSTALADO seal can become RETIRADO. */
+    public void withdraw() {
+        if (status != SealStatus.INSTALADO) {
+            throw new SealNotWithdrawableException(serial.value());
+        }
+        this.status = SealStatus.RETIRADO;
+    }
+
+    /** Novelty: never throws, a novelty must always be recordable. */
+    public void markWithIssue() {
+        this.status = SealStatus.CON_NOVEDAD;
     }
 
     public Serial serial() {

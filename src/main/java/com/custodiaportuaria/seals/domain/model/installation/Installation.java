@@ -5,6 +5,8 @@ import com.custodiaportuaria.seals.domain.model.installation.vob.Declaration;
 import com.custodiaportuaria.seals.domain.model.installation.vob.Driver;
 import com.custodiaportuaria.seals.domain.model.seal.vob.Serial;
 import com.custodiaportuaria.seals.domain.usecase.exceptions.RequiredFieldException;
+import com.custodiaportuaria.seals.domain.usecase.installation.exceptions.InstallationAlreadyClosedException;
+import com.custodiaportuaria.seals.domain.usecase.installation.exceptions.PrecaNoticeAlreadyFiledException;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -13,6 +15,7 @@ import java.util.UUID;
 /**
  * Installation of a seal on a container. The rule "a container travels with a single active
  * declaration at a time" is NOT checked here: it needs other installations and lives in the use case.
+ * An installation is active while closedAt is null.
  */
 public class Installation {
 
@@ -25,12 +28,13 @@ public class Installation {
     private final String operatorId;
     private final String plate;
     private final Driver driver;
-    private final PrecaNoticeStatus precaNotice;
-    private final String radicado;
+    private PrecaNoticeStatus precaNotice;
+    private String radicado;
+    private Instant closedAt;
 
     private Installation(String installationId, Serial serial, Container container, Declaration declaration,
                          String port, Instant installedAt, String operatorId, String plate, Driver driver,
-                         PrecaNoticeStatus precaNotice, String radicado) {
+                         PrecaNoticeStatus precaNotice, String radicado, Instant closedAt) {
         this.installationId = installationId;
         this.serial = serial;
         this.container = container;
@@ -42,9 +46,10 @@ public class Installation {
         this.driver = driver;
         this.precaNotice = precaNotice;
         this.radicado = radicado;
+        this.closedAt = closedAt;
     }
 
-    /** New installation: generated id, PRECA notice PENDIENTE and no radicado yet. */
+    /** New installation: generated id, PRECA notice PENDIENTE, no radicado and active. */
     public static Installation initNew(Serial serial, Container container, Declaration declaration, String port,
                                        Instant installedAt, String operatorId, String plate, Driver driver) {
         requireNotNull(serial, "serial");
@@ -56,16 +61,39 @@ public class Installation {
         requireText(plate, "placa");
         requireNotNull(driver, "conductor");
         return new Installation(UUID.randomUUID().toString(), serial, container, declaration, port, installedAt,
-                operatorId, plate, driver, PrecaNoticeStatus.PENDIENTE, null);
+                operatorId, plate, driver, PrecaNoticeStatus.PENDIENTE, null, null);
     }
 
-    /** Installation rebuilt from persistence: keeps stored id, PRECA status and radicado (may be null). */
+    /** Installation rebuilt from persistence: radicado and closedAt may be null. */
     public static Installation initLoaded(String installationId, Serial serial, Container container,
                                           Declaration declaration, String port, Instant installedAt,
                                           String operatorId, String plate, Driver driver,
-                                          PrecaNoticeStatus precaNotice, String radicado) {
+                                          PrecaNoticeStatus precaNotice, String radicado, Instant closedAt) {
         return new Installation(installationId, serial, container, declaration, port, installedAt, operatorId,
-                plate, driver, precaNotice, radicado);
+                plate, driver, precaNotice, radicado, closedAt);
+    }
+
+    /** Closes the installation (withdrawal or novelty). */
+    public void close(Instant at) {
+        requireNotNull(at, "fecha_hora");
+        if (closedAt != null) {
+            throw new InstallationAlreadyClosedException(installationId);
+        }
+        this.closedAt = at;
+    }
+
+    /** PRECA confirmed the notice: PENDIENTE -> RADICADO. */
+    public void markPrecaNoticeFiled(String radicado) {
+        requireText(radicado, "radicado");
+        if (precaNotice == PrecaNoticeStatus.RADICADO) {
+            throw new PrecaNoticeAlreadyFiledException(installationId);
+        }
+        this.precaNotice = PrecaNoticeStatus.RADICADO;
+        this.radicado = radicado;
+    }
+
+    public boolean isActive() {
+        return closedAt == null;
     }
 
     private static void requireNotNull(Object value, String fieldName) {
@@ -122,5 +150,9 @@ public class Installation {
 
     public Optional<String> radicado() {
         return Optional.ofNullable(radicado);
+    }
+
+    public Optional<Instant> closedAt() {
+        return Optional.ofNullable(closedAt);
     }
 }
