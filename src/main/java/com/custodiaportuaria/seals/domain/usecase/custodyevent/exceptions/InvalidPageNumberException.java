@@ -5,6 +5,6 @@ import com.custodiaportuaria.seals.domain.usecase.exceptions.DomainException;
 public class InvalidPageNumberException extends DomainException {
 
     public InvalidPageNumberException(int page) {
-        super("Invalid page number: " + page + ". It must be 0 or greater");
+        super("Número de página inválido: " + page + ". Debe ser 0 o mayor");
     }
 }

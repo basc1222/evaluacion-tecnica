@@ -5,6 +5,6 @@ import com.custodiaportuaria.seals.domain.usecase.exceptions.DomainException;
 public class PrecaNoticeAlreadyFiledException extends DomainException {
 
     public PrecaNoticeAlreadyFiledException(String installationId) {
-        super("PRECA notice of installation " + installationId + " is already RADICADO");
+        super("El aviso a PRECA de la instalación " + installationId + " ya está RADICADO");
     }
 }

@@ -6,6 +6,6 @@ import com.custodiaportuaria.seals.domain.usecase.exceptions.DomainException;
 public class InvalidPageSizeException extends DomainException {
 
     public InvalidPageSizeException(int size) {
-        super("Invalid page size: " + size + ". It must be between 1 and " + PageSpec.MAX_SIZE);
+        super("Tamaño de página inválido: " + size + ". Debe estar entre 1 y " + PageSpec.MAX_SIZE);
     }
 }

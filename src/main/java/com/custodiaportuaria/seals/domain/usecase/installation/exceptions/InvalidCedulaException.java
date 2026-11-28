@@ -6,6 +6,6 @@ public class InvalidCedulaException extends DomainException {
 
     /** The value is intentionally not part of the message: it is sensitive data and must never reach logs. */
     public InvalidCedulaException() {
-        super("Invalid driver cedula: expected 6 to 12 digits");
+        super("Cédula del conductor inválida: se esperan de 6 a 12 dígitos");
     }
 }

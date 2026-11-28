@@ -8,6 +8,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
@@ -67,7 +68,10 @@ class ApiIntegrationTest {
         for (String serial : new String[] {"PM-0045103", "PM-0045105", "PM-0045106", "PM-0045107", "PM-0049999"}) {
             mvc.perform(post("/instalaciones").contentType(MediaType.APPLICATION_JSON)
                             .content(installBody(serial, "ABCD2000001", "DEX-2026-120002")))
-                    .andExpect(status().isConflict());
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.error").value("CONFLICT"))
+                    .andExpect(jsonPath("$.message").value(
+                            "El precinto " + serial + " no se puede instalar: no existe o no está DISPONIBLE"));
         }
     }
 
@@ -75,7 +79,8 @@ class ApiIntegrationTest {
     void containerWithAnotherActiveDeclarationReturns409() throws Exception {
         mvc.perform(post("/instalaciones").contentType(MediaType.APPLICATION_JSON)
                         .content(installBody("PM-0045102", "TGHU4471201", "DIM-2026-090311")))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("El contenedor TGHU4471201 ya viaja con otra declaración activa distinta"));
     }
 
     @Test
@@ -91,9 +96,28 @@ class ApiIntegrationTest {
 
         mvc.perform(post("/instalaciones").contentType(MediaType.APPLICATION_JSON).content("{\"serial\":\"PM-0045109\"}"))
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.details").isArray())
-                .andExpect(content().string(containsString("contenedor: ")))
-                .andExpect(content().string(containsString("conductor: ")));
+                .andExpect(jsonPath("$.message").value("La validación de la solicitud falló"))
+                .andExpect(jsonPath("$.details", containsInAnyOrder(
+                        "contenedor: no debe estar vacío",
+                        "declaracion: no debe estar vacío",
+                        "puerto: no debe estar vacío",
+                        "fecha_hora: no debe ser nulo",
+                        "operario_id: no debe estar vacío",
+                        "placa: no debe estar vacío",
+                        "conductor: no debe ser nulo")))
+                .andExpect(content().string(not(containsString("container"))))
+                .andExpect(content().string(not(containsString("driver"))));
+
+        // nested field of the driver, translated with its parent
+        mvc.perform(post("/instalaciones").contentType(MediaType.APPLICATION_JSON).content(
+                        installBody("PM-0045109", "ABCD3000001", "DEX-2026-120003").replace("Jhon Fredy Ospina", "")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.details", contains("conductor.nombre: no debe estar vacío")));
+
+        mvc.perform(post("/instalaciones").contentType(MediaType.APPLICATION_JSON)
+                        .content(installBody("PM-0045109", "ABCD3000001", "DEX-2026-120003").replace("1032457781", "12AB")))
+                .andExpect(jsonPath("$.error").value("INVALID_DATA"))
+                .andExpect(jsonPath("$.message").value("Cédula del conductor inválida: se esperan de 6 a 12 dígitos"));
 
         mvc.perform(post("/instalaciones").contentType(MediaType.APPLICATION_JSON).content("not json"))
                 .andExpect(status().isUnprocessableEntity());
@@ -155,13 +179,17 @@ class ApiIntegrationTest {
     void withdrawalWithEmptyFieldsOrInvalidPhysicalStateReturns422() throws Exception {
         mvc.perform(post("/contenedores/TGHU4471201/retiros").contentType(MediaType.APPLICATION_JSON)
                         .content(withdrawBody("PM-0045103", "ROTO", "2026-11-19T12:00:00-05:00")))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.details", contains("estado_fisico: tiene un formato inválido")));
         mvc.perform(post("/contenedores/TGHU4471201/retiros").contentType(MediaType.APPLICATION_JSON)
                         .content(withdrawBody("", "INTACTO", "2026-11-19T12:00:00-05:00")))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.details", contains("serial_leido: no debe estar vacío")));
         mvc.perform(post("/contenedores/bad/retiros").contentType(MediaType.APPLICATION_JSON)
                         .content(withdrawBody("PM-0045103", "INTACTO", "2026-11-19T12:00:00-05:00")))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value(
+                        "Número de contenedor inválido: 'bad'. Formato esperado: 4 letras mayúsculas seguidas de 7 dígitos"));
     }
 
     @Test
@@ -199,11 +227,13 @@ class ApiIntegrationTest {
     @Test
     void traceabilityRejectsUnboundedOrInvalidRequests() throws Exception {
         mvc.perform(get("/contenedores/TGHU4471201/trazabilidad").param("size", "100000"))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value("Tamaño de página inválido: 100000. Debe estar entre 1 y 200"));
         mvc.perform(get("/contenedores/TGHU4471201/trazabilidad").param("page", "-1"))
                 .andExpect(status().isUnprocessableEntity());
         mvc.perform(get("/contenedores/TGHU4471201/trazabilidad").param("desde", "2026-11-01T00:00:00Z"))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.message").value("Campo obligatorio ausente o vacío: hasta"));
         mvc.perform(get("/contenedores/TGHU4471201/trazabilidad").param("size", "abc"))
                 .andExpect(status().isUnprocessableEntity());
         mvc.perform(get("/contenedores/NOEXISTE/trazabilidad"))

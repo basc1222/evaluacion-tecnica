@@ -4,6 +4,6 @@ package com.custodiaportuaria.seals.domain.gateway;
 public class PrecaRejectedException extends GatewayException {
 
     public PrecaRejectedException(int status) {
-        super("PRECA rejected the notice with status " + status, null);
+        super("PRECA rechazó el aviso con estado " + status, null);
     }
 }

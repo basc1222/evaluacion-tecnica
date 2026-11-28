@@ -4,6 +4,6 @@ package com.custodiaportuaria.seals.domain.gateway;
 public class ConcurrentUpdateGatewayException extends GatewayException {
 
     public ConcurrentUpdateGatewayException(String serial, Throwable cause) {
-        super("Seal " + serial + " was modified concurrently", cause);
+        super("El precinto " + serial + " fue modificado de forma concurrente", cause);
     }
 }

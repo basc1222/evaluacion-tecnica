@@ -43,7 +43,7 @@ class SealTest {
         SealNotInstallableException ex = assertThrows(SealNotInstallableException.class, seal::install);
 
         assertEquals(status, seal.status());
-        assertEquals("Seal PM-0045103 cannot be installed: it does not exist or is not DISPONIBLE", ex.getMessage());
+        assertEquals("El precinto PM-0045103 no se puede instalar: no existe o no está DISPONIBLE", ex.getMessage());
     }
 
     @Test
@@ -63,7 +63,7 @@ class SealTest {
         SealNotWithdrawableException ex = assertThrows(SealNotWithdrawableException.class, seal::withdraw);
 
         assertEquals(status, seal.status());
-        assertEquals("Seal PM-0045105 cannot be withdrawn: it is not INSTALADO", ex.getMessage());
+        assertEquals("El precinto PM-0045105 no se puede retirar: no está INSTALADO", ex.getMessage());
     }
 
     @Test

@@ -5,6 +5,6 @@ import com.custodiaportuaria.seals.domain.usecase.exceptions.DomainException;
 public class InvalidContainerException extends DomainException {
 
     public InvalidContainerException(String container) {
-        super("Invalid container number: '" + container + "'. Expected format: 4 uppercase letters followed by 7 digits");
+        super("Número de contenedor inválido: '" + container + "'. Formato esperado: 4 letras mayúsculas seguidas de 7 dígitos");
     }
 }

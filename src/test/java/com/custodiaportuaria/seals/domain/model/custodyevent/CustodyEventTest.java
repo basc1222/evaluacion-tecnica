@@ -71,6 +71,6 @@ class CustodyEventTest {
 
     private static void assertRequired(String field, Runnable action) {
         RequiredFieldException ex = assertThrows(RequiredFieldException.class, action::run);
-        assertEquals("Required field is missing or blank: " + field, ex.getMessage());
+        assertEquals("Campo obligatorio ausente o vacío: " + field, ex.getMessage());
     }
 }

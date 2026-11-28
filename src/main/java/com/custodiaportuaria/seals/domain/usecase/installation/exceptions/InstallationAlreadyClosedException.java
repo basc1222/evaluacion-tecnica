@@ -5,6 +5,6 @@ import com.custodiaportuaria.seals.domain.usecase.exceptions.DomainException;
 public class InstallationAlreadyClosedException extends DomainException {
 
     public InstallationAlreadyClosedException(String installationId) {
-        super("Installation " + installationId + " is already closed");
+        super("La instalación " + installationId + " ya está cerrada");
     }
 }

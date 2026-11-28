@@ -5,6 +5,6 @@ import com.custodiaportuaria.seals.domain.usecase.exceptions.DomainException;
 public class ContainerDeclarationConflictException extends DomainException {
 
     public ContainerDeclarationConflictException(String container) {
-        super("Container " + container + " already travels with a different active declaration");
+        super("El contenedor " + container + " ya viaja con otra declaración activa distinta");
     }
 }

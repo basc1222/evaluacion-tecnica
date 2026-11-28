@@ -27,7 +27,7 @@ class ContainerTest {
     @ValueSource(strings = {"", "tghu4471201", "TGH4471201", "TGHU447120", "TGHU44712011", "TGHU44712O1", " TGHU4471201"})
     void invalidContainerThrows(String value) {
         InvalidContainerException ex = assertThrows(InvalidContainerException.class, () -> Container.of(value));
-        assertEquals("Invalid container number: '" + value + "'. Expected format: 4 uppercase letters followed by 7 digits",
+        assertEquals("Número de contenedor inválido: '" + value + "'. Formato esperado: 4 letras mayúsculas seguidas de 7 dígitos",
                 ex.getMessage());
     }
 }

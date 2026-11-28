@@ -58,17 +58,17 @@ public class PrecaTokenProvider {
                     .exchange((request, result) -> {
                         if (!result.getStatusCode().is2xxSuccessful()) {
                             throw new PrecaUnavailableException(
-                                    "token endpoint answered " + result.getStatusCode().value(), null);
+                                    "el endpoint de token respondió " + result.getStatusCode().value(), null);
                         }
                         return result.bodyTo(TokenResponse.class);
                     });
             if (response == null || response.accessToken() == null) {
-                throw new PrecaUnavailableException("token endpoint returned no token", null);
+                throw new PrecaUnavailableException("el endpoint de token no devolvió token", null);
             }
             this.token = response.accessToken();
             this.expiresAt = clock.instant().plusSeconds(response.expiresIn() > 0 ? response.expiresIn() : 300);
         } catch (ResourceAccessException e) {
-            throw new PrecaUnavailableException("token endpoint unreachable", e);
+            throw new PrecaUnavailableException("el endpoint de token no es alcanzable", e);
         }
     }
 

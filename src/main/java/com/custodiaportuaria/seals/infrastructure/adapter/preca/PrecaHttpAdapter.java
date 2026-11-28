@@ -63,7 +63,7 @@ public class PrecaHttpAdapter implements PrecaGateway {
                     .min(Comparator.comparing(n -> n.receivedAtUtc() == null ? "" : n.receivedAtUtc()))
                     .map(FiledNotice::radicado);
         } catch (ResourceAccessException e) {
-            throw new PrecaUnavailableException("connection failed or timed out", e);
+            throw new PrecaUnavailableException("falló la conexión o se agotó el tiempo de espera", e);
         }
     }
 
@@ -88,11 +88,11 @@ public class PrecaHttpAdapter implements PrecaGateway {
                         throw unexpected(status);
                     });
             if (response == null || response.radicado() == null || response.radicado().isBlank()) {
-                throw new PrecaUnavailableException("201 without radicado", null);
+                throw new PrecaUnavailableException("respuesta 201 sin radicado", null);
             }
             return response.radicado();
         } catch (ResourceAccessException e) {
-            throw new PrecaUnavailableException("connection failed or timed out", e);
+            throw new PrecaUnavailableException("falló la conexión o se agotó el tiempo de espera", e);
         }
     }
 
@@ -103,7 +103,7 @@ public class PrecaHttpAdapter implements PrecaGateway {
         if (status == 401) {
             tokenProvider.invalidate();
         }
-        return new PrecaUnavailableException("status " + status, null);
+        return new PrecaUnavailableException("estado " + status, null);
     }
 
     /** Exact body documented by PRECA. Do not add or remove fields. */

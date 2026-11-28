@@ -96,7 +96,7 @@ class InstallSealUseCaseTest {
         SealNotInstallableException ex = assertThrows(SealNotInstallableException.class,
                 () -> useCase.execute(installation));
 
-        assertEquals("Seal PM-0049999 cannot be installed: it does not exist or is not DISPONIBLE", ex.getMessage());
+        assertEquals("El precinto PM-0049999 no se puede instalar: no existe o no está DISPONIBLE", ex.getMessage());
         verify(installationRepository, never()).registerInstallation(any(), any(), any());
     }
 
@@ -125,7 +125,7 @@ class InstallSealUseCaseTest {
         ContainerDeclarationConflictException ex = assertThrows(ContainerDeclarationConflictException.class,
                 () -> useCase.execute(installation));
 
-        assertEquals("Container TGHU4471201 already travels with a different active declaration", ex.getMessage());
+        assertEquals("El contenedor TGHU4471201 ya viaja con otra declaración activa distinta", ex.getMessage());
         verify(installationRepository, never()).registerInstallation(any(), any(), any());
     }
 

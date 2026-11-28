@@ -5,6 +5,6 @@ import com.custodiaportuaria.seals.domain.usecase.exceptions.DomainException;
 public class SealNotInstallableException extends DomainException {
 
     public SealNotInstallableException(String serial) {
-        super("Seal " + serial + " cannot be installed: it does not exist or is not DISPONIBLE");
+        super("El precinto " + serial + " no se puede instalar: no existe o no está DISPONIBLE");
     }
 }

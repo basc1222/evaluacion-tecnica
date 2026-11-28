@@ -131,6 +131,16 @@ Inicio: 2026-11-28 10:19:10 · Fin de la Parte 1: 11:00:23 · Fin: 11:21:03
 - **Consecuencias y trade-offs:** Hay código de prueba en el árbol principal, protegido por el perfil. Los números no son comparables 1 a 1 con producción.
 - **Dónde se ve:** `infrastructure/perf`, `perf/run.sh`, [perf/README.md](perf/README.md).
 
+### D-12 Mensajes de error y nombres de campo en español para el cliente de la API
+
+- **Tema:** otro
+- **Contexto:** El enunciado no pedía esto. Se hizo después, por UX: operarios y auditores hablan español.
+- **Alternativas consideradas:** Dejar los mensajes en inglés; montar i18n completo (`messages.properties`, `MessageSource`); strings en español escritos directamente en el código.
+- **Decisión:** Los mensajes de las excepciones de dominio y de gateway, los textos genéricos de `RestExceptionHandler` y los nombres de campo en los errores 422 de validación están en español. Los nombres de campo salen de un mapa Java → contrato (`container` → `contenedor`, `driver` → `conductor`, ...) y los textos de las restricciones de Jakarta (`NotBlank`, `NotNull`, `Pattern`) se traducen por su código. Los identificadores (clases, métodos, variables, códigos de error como `INVALID_DATA`) y los logs siguen en inglés, por la convención ya documentada en `.kiro/steering/architecture.md`.
+- **Por qué:** Es lo más simple que cumple el objetivo: no hay tiempo ni necesidad de i18n para un solo idioma.
+- **Consecuencias y trade-offs:** No se puede cambiar de idioma sin tocar código. El campo `detalle` de los eventos de custodia (texto que arma cada caso de uso) sigue en inglés. Se fijó `options.encoding = 'UTF-8'` en `build.gradle` para que las tildes compilen igual en Windows y Linux.
+- **Dónde se ve:** `RestExceptionHandler`, clases `*Exception`, `build.gradle`, `ApiIntegrationTest`.
+
 ## Lo que dejé fuera y por qué
 
 - Dígito de control ISO 6346 (D-05).

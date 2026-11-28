@@ -4,6 +4,6 @@ package com.custodiaportuaria.seals.domain.gateway;
 public class PrecaUnavailableException extends GatewayException {
 
     public PrecaUnavailableException(String reason, Throwable cause) {
-        super("PRECA unavailable: " + reason, cause);
+        super("PRECA no disponible: " + reason, cause);
     }
 }

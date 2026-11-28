@@ -23,14 +23,16 @@ class PageSpecAndDateRangeTest {
 
     @Test
     void negativePageIsRejected() {
-        assertThrows(InvalidPageNumberException.class, () -> PageSpec.of(-1, 10));
+        InvalidPageNumberException ex = assertThrows(InvalidPageNumberException.class, () -> PageSpec.of(-1, 10));
+
+        assertEquals("Número de página inválido: -1. Debe ser 0 o mayor", ex.getMessage());
     }
 
     @Test
     void sizeOutsideOneToMaxIsRejected() {
         assertThrows(InvalidPageSizeException.class, () -> PageSpec.of(0, 0));
         InvalidPageSizeException ex = assertThrows(InvalidPageSizeException.class, () -> PageSpec.of(0, 201));
-        assertEquals("Invalid page size: 201. It must be between 1 and 200", ex.getMessage());
+        assertEquals("Tamaño de página inválido: 201. Debe estar entre 1 y 200", ex.getMessage());
     }
 
     @Test
@@ -46,7 +48,8 @@ class PageSpecAndDateRangeTest {
         Instant a = Instant.parse("2026-11-01T00:00:00Z");
         Instant b = Instant.parse("2026-11-02T00:00:00Z");
 
-        assertThrows(InvalidDateRangeException.class, () -> DateRange.of(b, a));
+        InvalidDateRangeException ex = assertThrows(InvalidDateRangeException.class, () -> DateRange.of(b, a));
+        assertEquals("Rango de fechas inválido: 'desde' debe ser anterior o igual a 'hasta'", ex.getMessage());
         assertThrows(RequiredFieldException.class, () -> DateRange.of(null, a));
         assertThrows(RequiredFieldException.class, () -> DateRange.of(a, null));
     }

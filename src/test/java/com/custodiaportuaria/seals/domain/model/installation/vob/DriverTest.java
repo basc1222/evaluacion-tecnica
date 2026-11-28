@@ -46,6 +46,7 @@ class DriverTest {
                 () -> Driver.of(cedula, "Jhon", "3001234567"));
 
         assertFalse(ex.getMessage().contains(cedula));
+        assertEquals("Cédula del conductor inválida: se esperan de 6 a 12 dígitos", ex.getMessage());
     }
 
     @ParameterizedTest
@@ -54,7 +55,7 @@ class DriverTest {
     void blankNameIsRequired(String name) {
         RequiredFieldException ex = assertThrows(RequiredFieldException.class,
                 () -> Driver.of("1032457781", name, "3001234567"));
-        assertEquals("Required field is missing or blank: conductor.nombre", ex.getMessage());
+        assertEquals("Campo obligatorio ausente o vacío: conductor.nombre", ex.getMessage());
     }
 
     @ParameterizedTest
@@ -63,6 +64,6 @@ class DriverTest {
     void blankPhoneIsRequired(String phone) {
         RequiredFieldException ex = assertThrows(RequiredFieldException.class,
                 () -> Driver.of("1032457781", "Jhon", phone));
-        assertEquals("Required field is missing or blank: conductor.celular", ex.getMessage());
+        assertEquals("Campo obligatorio ausente o vacío: conductor.celular", ex.getMessage());
     }
 }
